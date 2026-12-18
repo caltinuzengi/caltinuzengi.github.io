@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Çağrı Altınüzengi</title>
+  <meta name="description" content="ML engineer and M.S. researcher at SU-APIS, Sabancı University. Time-series forecasting for financial markets and energy systems.">
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --bg-2: #11171f;
+      --line: #1f2a36;
+      --text: #e6edf3;
+      --muted: #8b98a5;
+      --faint: #5d6976;
+      --energy: #f5b041;
+      --finance: #2dd4bf;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.65 var(--sans); }
+    a { color: inherit; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+    a:hover { text-decoration-color: currentColor; }
+    h1, h2, h3 { line-height: 1.2; margin: 0; }
+    .container { width: min(960px, 100% - 48px); margin: 0 auto; }
+
+    .nav { position: fixed; inset: 0 0 auto; z-index: 10; background: rgba(11, 15, 20, .72);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .nav-inner { display: flex; justify-content: space-between; align-items: center; height: 56px; }
+    .brand { font: 600 15px var(--mono); text-decoration: none; letter-spacing: .08em; }
+    .nav nav { display: flex; gap: 22px; }
+    .nav nav a { font-size: 14px; color: var(--muted); text-decoration: none; }
+    .nav nav a:hover { color: var(--text); }
+
+    .hero { position: relative; min-height: 100vh; display: flex; align-items: center; overflow: hidden; }
+    #series { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(90deg, var(--bg) 0%, rgba(11,15,20,.85) 35%, rgba(11,15,20,.2) 75%, rgba(11,15,20,0) 100%); }
+    .hero-inner { position: relative; z-index: 1; padding: 96px 0 64px; }
+    .kicker { font: 13px var(--mono); color: var(--muted); letter-spacing: .04em; margin: 0 0 18px; }
+    h1 { font-size: clamp(40px, 7vw, 72px); font-weight: 650; letter-spacing: -.02em; }
+    .tagline { font-size: clamp(18px, 2.4vw, 22px); color: var(--muted); max-width: 34em; margin: 18px 0 32px; }
+    .energy { color: var(--energy); }
+    .finance { color: var(--finance); }
+    .links { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { font: 14px var(--mono); text-decoration: none; padding: 9px 16px; border: 1px solid var(--line);
+      border-radius: 6px; background: rgba(17, 23, 31, .8); transition: border-color .2s; }
+    .btn:hover { border-color: var(--muted); }
+
+    .section { padding: 88px 0; border-top: 1px solid var(--line); }
+    .label { font: 13px var(--mono); color: var(--muted); letter-spacing: .06em; margin: 0 0 10px; }
+    .label.energy { color: var(--energy); }
+    .label.finance { color: var(--finance); }
+    h2 { font-size: clamp(26px, 3.6vw, 34px); font-weight: 620; letter-spacing: -.01em; margin-bottom: 22px; }
+    h3 { font-size: 18px; font-weight: 600; }
+    .muted, .meta { color: var(--muted); }
+    .faint { color: var(--faint); font-size: 14px; }
+
+    .about { display: grid; grid-template-columns: 180px 1fr; gap: 48px; align-items: start; }
+    .photo { width: 180px; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line);
+      background: radial-gradient(circle at 30% 30%, #1a2430, var(--bg-2)); display: grid; place-items: center;
+      font: 600 40px var(--mono); color: var(--faint); }
+    .about p { margin: 0 0 14px; }
+    .about .faint { margin-top: 26px; }
+
+    .chips { list-style: none; padding: 0; margin: 18px 0 28px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .chips li { font: 13px var(--mono); color: var(--text); padding: 5px 11px; border: 1px solid var(--line);
+      border-radius: 999px; background: var(--bg-2); }
+    .chips.finance li { border-color: rgba(45, 212, 191, .35); }
+
+    .card { background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; padding: 24px 26px;
+      border-top: 2px solid var(--muted); }
+    .card.finance { border-top-color: var(--finance); }
+    .card.energy { border-top-color: var(--energy); }
+    .card-kicker { font: 12px var(--mono); color: var(--muted); margin: 0 0 8px; text-transform: uppercase; letter-spacing: .06em; }
+    .card h3 { margin-bottom: 10px; }
+    .card ul { margin: 0; padding-left: 20px; color: var(--muted); }
+    .card li { margin: 6px 0; }
+    .card p { color: var(--muted); margin: 0 0 12px; }
+    .card .tags { font: 12px var(--mono); color: var(--faint); margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+    .timeline { list-style: none; margin: 8px 0 0; padding: 0 0 0 26px; border-left: 1px solid var(--line); }
+    .timeline > li { position: relative; padding: 0 0 36px; }
+    .timeline > li:last-child { padding-bottom: 0; }
+    .timeline > li::before { content: ""; position: absolute; left: -32px; top: 6px; width: 11px; height: 11px;
+      border-radius: 50%; background: var(--bg); border: 2px solid var(--energy); }
+    .role { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+    .org { font: 14px var(--mono); color: var(--energy); }
+    .timeline p { color: var(--muted); margin: 6px 0; }
+    .timeline ul { margin: 6px 0 0; padding-left: 20px; color: var(--muted); }
+    .timeline ul li { margin: 4px 0; }
+
+    .stack { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .stack h3 { font: 13px var(--mono); color: var(--muted); letter-spacing: .04em; }
+    .stack .chips { margin: 12px 0 0; }
+
+    .edu { list-style: none; padding: 0; margin: 0; }
+    .edu li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .edu li.faint { font-size: 15px; }
+    .edu li.faint strong { font-weight: 500; }
+
+    .footer { border-top: 1px solid var(--line); padding: 28px 0; font: 13px var(--mono); color: var(--faint); }
+    .footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+    @media (max-width: 800px) {
+      .nav nav { display: none; }
+      .about { grid-template-columns: 1fr; gap: 28px; }
+      .photo { width: 120px; font-size: 28px; }
+      .grid, .stack { grid-template-columns: 1fr; }
+      .hero::after { background: linear-gradient(180deg, rgba(11,15,20,.55), rgba(11,15,20,.85)); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">ÇA</a>
+      <nav>
+        <a href="#about">About</a>
+        <a href="#research">Research</a>
+        <a href="#education">Education</a>
+        <a href="#industry">Industry</a>
+        <a href="#projects">Projects</a>
+        <a href="#stack">Stack</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <section class="hero">
+      <canvas id="series" aria-hidden="true"></canvas>
+      <div class="container hero-inner">
+        <p class="kicker">M.S. Researcher · <a href="https://suapis.com/">SU-APIS</a>, Sabancı University</p>
+        <h1>Çağrı Altınüzengi</h1>
+        <p class="tagline">ML Engineer &amp; M.S. Researcher — time-series forecasting for
+          <span class="finance">financial markets</span> and <span class="energy">energy systems</span>.</p>
+        <div class="links">
+          <a class="btn" href="https://www.linkedin.com/in/cagrialtinuzengi/">LinkedIn</a>
+          <a class="btn" href="https://github.com/caltinuzengi">GitHub</a>
+          <!-- E-mail: placement to be decided together. -->
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section">
+      <div class="container about">
+        <div class="photo" aria-label="Photo placeholder">
+          <!-- Photo to come: replace with <img src="assets/photo.jpg" alt="Çağrı Altınüzengi"> -->
+          <span>ÇA</span>
+        </div>
+        <div>
+          <p class="label">01 / about</p>
+          <h2>Forecasting, from power grids to portfolios</h2>
+          <p>I am an ML engineer and an M.S. researcher in Computer Science and Engineering at
+            Sabancı University, where I am part of the Applied Intelligence Systems Lab (SU-APIS).</p>
+          <p>In industry, I lead data and AI work on energy products: forecasting solar generation
+            and electricity load, computer vision for power-line inspection, and data platforms for
+            smart metering.</p>
+          <p>In research, I work on Financial AI: time-series forecasting for stock markets, with
+            portfolio management as the horizon. Across both, I care about causal evaluation and
+            reproducible pipelines.</p>
+          <p class="faint">Before engineering: a law degree from Dokuz Eylül University and practice as a
+            lawyer, including founding membership in the İzmir Bar Association's IT Law Commission.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="research" class="section">
+      <div class="container">
+        <p class="label finance">02 / research</p>
+        <h2>Financial AI</h2>
+        <p class="meta">M.S. Researcher, <a href="https://suapis.com/">SU-APIS</a> · Sabancı University ·
+          Advisor: <a href="https://fens.sabanciuniv.edu/tr/faculty-members/detail/2514">Asst. Prof. Emre Özfatura</a></p>
+        <ul class="chips finance">
+          <li>Financial AI</li>
+          <li>Time-Series Forecasting</li>
+          <li>Stock Market Prediction</li>
+          <li>Stock-Return Forecasting</li>
+          <li>Portfolio Management</li>
+        </ul>
+        <div class="card finance">
+          <p class="card-kicker">Ongoing work</p>
+          <h3>Stock-return forecasting with modern time-series models</h3>
+          <ul>
+            <li>Benchmarking gradient-boosting baselines against modern time-series architectures and finance-specific deep learning models.</li>
+            <li>Comparing univariate per-stock models with cross-stock architectures under causal train, validation and test splits.</li>
+            <li>Engineering OHLCV and market-state features for U.S. equities.</li>
+            <li>Ablations on lookback, market guidance and cross-stock information, with reproducible evaluation.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="education" class="section">
+      <div class="container">
+        <p class="label">03 / education</p>
+        <h2>Education</h2>
+        <!-- Dates omitted until confirmed. -->
+        <ul class="edu">
+          <li><strong>M.S., Computer Science and Engineering</strong> · Sabancı University <span class="muted">· 100% tuition scholarship</span></li>
+          <li><strong>B.S., Computer Science and Engineering</strong> · Sabancı University</li>
+          <li class="faint"><strong>Bachelor of Laws</strong> · Dokuz Eylül University</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="industry" class="section">
+      <div class="container">
+        <p class="label energy">04 / industry</p>
+        <h2>Building forecasting systems in production</h2>
+        <!-- Dates omitted until confirmed. -->
+        <ol class="timeline">
+          <li>
+            <div class="role"><h3>Data Team Lead</h3><span class="org">Gridbox</span></div>
+            <p>Leading data, AI and MLOps workstreams across energy products.</p>
+            <ul>
+              <li>Technical direction for drone-based visual inspection of power lines with computer vision.</li>
+              <li>Log- and metrics-based anomaly detection for IT infrastructure, with time-series and NLP methods.</li>
+              <li>Scaling the smart-metering data platform: high availability, message streaming, distributed storage.</li>
+              <li>Coordinating ML, data and computer-vision engineers with software, hardware and project teams.</li>
+            </ul>
+          </li>
+          <li>
+            <div class="role"><h3>ML Engineer</h3><span class="org">Hayen Teknoloji</span></div>
+            <p>Same company group as Gridbox.</p>
+            <ul>
+              <li>Developing GridCast, a 72-hour forecasting platform for solar generation and electricity load.</li>
+              <li>Modular pipelines for ingestion, causal feature engineering, training, backtesting and inference.</li>
+              <li>Reproducible model lifecycle with MLflow, MinIO, Docker and scheduled retraining and inference.</li>
+            </ul>
+          </li>
+          <li>
+            <div class="role"><h3>Junior Site Reliability Engineer</h3><span class="org">LC Waikiki</span></div>
+            <p>Earlier: IT Trainee and IT Application Systems Intern.</p>
+            <ul>
+              <li>Developed AnomaWatch, real-time anomaly detection for Kubernetes metrics.</li>
+              <li>Built a custom Windows exporter in Go for system metrics.</li>
+              <li>Monitoring and performance work with Prometheus, Grafana, Zabbix and Elasticsearch.</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="projects" class="section">
+      <div class="container">
+        <p class="label">05 / projects</p>
+        <h2>Selected projects</h2>
+        <div class="grid">
+          <article class="card finance">
+            <p class="card-kicker">Finance · M.S. research</p>
+            <h3>Stock-return forecasting</h3>
+            <p>Classical and modern time-series models for U.S. equities, compared under causal
+              splits with reproducible ablations.</p>
+            <p class="tags">PyTorch · LightGBM · XGBoost</p>
+          </article>
+          <article class="card energy">
+            <p class="card-kicker">Energy · production</p>
+            <h3>GridCast</h3>
+            <p>End-to-end forecasting platform for solar PV plants, with a LoadCast module for
+              electricity consumption across thousands of subscribers.</p>
+            <p class="tags">Docker · PostgreSQL · MinIO · MLflow · Airflow · FastAPI · Prometheus · Superset</p>
+          </article>
+          <article class="card energy">
+            <p class="card-kicker">Infrastructure · research prototype</p>
+            <h3>AnomaWatch</h3>
+            <p>Real-time anomaly detection for Kubernetes infrastructure metrics, with multivariate
+              time-series modeling of operational telemetry.</p>
+            <p class="tags">Prometheus · Grafana · Kubernetes</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="stack" class="section">
+      <div class="container">
+        <p class="label">06 / stack</p>
+        <h2>Tools I work with</h2>
+        <div class="stack">
+          <div><h3>Machine learning</h3><ul class="chips"><li>PyTorch</li><li>LightGBM</li><li>XGBoost</li><li>scikit-learn</li><li>Time-series forecasting</li><li>Anomaly detection</li><li>Computer vision</li></ul></div>
+          <div><h3>MLOps &amp; data</h3><ul class="chips"><li>MLflow</li><li>Airflow</li><li>MinIO</li><li>PostgreSQL</li><li>SQLAlchemy</li><li>FastAPI</li><li>Docker</li></ul></div>
+          <div><h3>Infrastructure &amp; languages</h3><ul class="chips"><li>Python</li><li>SQL</li><li>Go</li><li>C#</li><li>Kubernetes</li><li>Prometheus</li><li>Grafana</li><li>Linux</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>© 2026 Çağrı Altınüzengi</span>
+      <span><a href="https://www.linkedin.com/in/cagrialtinuzengi/">LinkedIn</a> · <a href="https://github.com/caltinuzengi">GitHub</a></span>
+    </div>
+  </footer>
+
+  <script>
+  // Hero background: a series that scrolls like live data. History is solid, the forecast
+  // is dashed with a widening uncertainty band. The cycle: a solar-generation curve
+  // (energy, amber) branches like a root into five OHLCV lanes (multivariate forecasting),
+  // the lanes flow back together like capillaries into one close-price line (finance,
+  // teal), and the price line morphs back into solar.
+  (() => {
+    const canvas = document.getElementById('series');
+    const ctx = canvas.getContext('2d');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Seeded RNG so the curves look the same on every visit.
+    let seed = 20261218;
+    const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const gauss = () => { let u = 0; while (u === 0) u = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand()); };
+
+    const L = 1152;  // samples in one loop: 12 days
+    const DAY = 96;  // 15-minute steps per day
+
+    const normalize = (a) => {
+      let lo = Infinity, hi = -Infinity;
+      for (const v of a) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+      return a.map((v) => (v - lo) / (hi - lo));
+    };
+    const smooth = (a, r) => {
+      const out = new Float32Array(a.length);
+      for (let i = 0; i < a.length; i++) {
+        let s = 0;
+        for (let j = -r; j <= r; j++) s += a[(i + j + a.length) % a.length];
+        out[i] = s / (2 * r + 1);
+      }
+      return out;
+    };
+
+    // Energy: daily solar generation with day-to-day cloud cover.
+    const solar = new Float32Array(L);
+    const cloud = Array.from({ length: L / DAY }, () => 0.45 + 0.55 * rand());
+    for (let i = 0; i < L; i++) {
+      const sun = Math.max(0, Math.sin(((i % DAY) / DAY - 0.25) * 2 * Math.PI));
+      solar[i] = Math.max(0, Math.pow(sun, 1.4) * cloud[Math.floor(i / DAY)] * (1 + 0.08 * gauss()));
+    }
+
+    // Finance: close price as a random walk with slowly changing volatility, bent so the
+    // loop closes; open, high, low and volume are built around it.
+    const walk = [0];
+    let vol = 1;
+    for (let i = 1; i <= L; i++) {
+      vol = 0.97 * vol + 0.03 * (0.6 + 1.2 * rand());
+      walk.push(walk[i - 1] + gauss() * vol);
+    }
+    const close = new Float32Array(L);
+    for (let i = 0; i < L; i++) close[i] = walk[i] - (i / L) * (walk[L] - walk[0]);
+    const open = new Float32Array(L), high = new Float32Array(L), low = new Float32Array(L), volume = new Float32Array(L);
+    let burst = 0;
+    for (let i = 0; i < L; i++) {
+      const prev = close[(i - 1 + L) % L];
+      open[i] = prev + 0.3 * gauss();
+      high[i] = Math.max(open[i], close[i]) + 0.8 * Math.abs(gauss());
+      low[i] = Math.min(open[i], close[i]) - 0.8 * Math.abs(gauss());
+      if (rand() < 0.01) burst = 1 + 1.5 * rand();
+      burst *= 0.96;
+      volume[i] = 0.3 + 0.5 * Math.abs(close[i] - prev) + 0.15 * Math.abs(gauss()) + burst;
+    }
+
+    // s: the series, t: its trend (what the forecast relaxes to).
+    const series = (raw, pre, r) => { const s = normalize(smooth(raw, pre)); return { s, t: smooth(s, r) }; };
+    const SOLAR = { ...series(solar, 0, 6), color: [245, 176, 65] };
+    // peel: order in which a lane branches off the trunk; close leaves last because it is
+    // the main vein, and it is the first to take the others back in.
+    const channels = [
+      { name: 'O', ...series(open, 1, 12), color: [56, 189, 248], peel: 3 },   // sky
+      { name: 'H', ...series(high, 1, 12), color: [74, 222, 128], peel: 1 },   // green
+      { name: 'L', ...series(low, 1, 12), color: [251, 113, 133], peel: 2 },   // rose
+      { name: 'C', ...series(close, 1, 12), color: [45, 212, 191], peel: 4 },  // teal, as the price line
+      { name: 'V', ...series(volume, 2, 8), color: [167, 139, 250], peel: 0 }, // violet
+    ];
+    const K = channels.length, CLOSE = channels[3], CLOSE_INDEX = 3;
+
+    const WINDOW = 384;           // samples across the canvas: 4 days
+    const NOW = 0.74;             // where history ends and the forecast begins
+    const SPEED = 7;              // samples per second
+    const HOLD = 5, SHIFT = 3.2;  // seconds
+    const BLEND = 0.18;           // width of a branch's bend, as a share of the canvas
+    const STAG = 0.07;            // offset between branch points, as a share of the canvas
+
+    let w = 0, h = 0;
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.clientWidth; h = canvas.clientHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const wrap = (i) => ((i % L) + L) % L;
+    const at = (arr, x) => { const i = Math.floor(x), f = x - i; return arr[wrap(i)] * (1 - f) + arr[wrap(i + 1)] * f; };
+    const mix = (a, b, t) => a + (b - a) * t;
+    const ease = (t) => t * t * (3 - 2 * t);
+    const clamp01 = (t) => Math.min(1, Math.max(0, t));
+    const mixRGB = (a, b, t) => a.map((v, i) => Math.round(mix(v, b[i], t)));
+    const rgba = (c, a) => `rgba(${c.join(',')},${a})`;
+
+    // Scenes: solar → branch into OHLCV lanes → lanes → merge into close → close → solar.
+    const phases = [
+      [HOLD, () => ({ kind: 'single', m: 0 })],
+      [SHIFT, (u) => ({ kind: 'branch', u })],
+      [HOLD + 1, () => ({ kind: 'multi' })],
+      [SHIFT, (u) => ({ kind: 'merge', u })],
+      [HOLD, () => ({ kind: 'single', m: 1 })],
+      [2.2, (u) => ({ kind: 'single', m: 1 - ease(u) })],
+    ];
+    const CYCLE = phases.reduce((sum, [d]) => sum + d, 0);
+    const stateAt = (t) => {
+      let p = t % CYCLE;
+      for (const [d, f] of phases) { if (p < d) return f(p / d); p -= d; }
+      return { kind: 'single', m: 0 };
+    };
+
+    // One series over samples [k0, k1]: solid history with a faint fill, then a dashed
+    // forecast that starts at the last observed point, relaxes to the trend, and has a
+    // widening band. Y(k, v) maps a value to canvas y; B(k) is the lane's bottom edge.
+    const drawSeries = (k0, k1, Y, B, val, trendVal, color, strokeFor) => {
+      const dx = w / WINDOW, nowK = WINDOW * NOW;
+      k0 = Math.max(0, k0); k1 = Math.min(WINDOW + 1, k1);
+      if (k1 <= k0) return;
+      const range = (a, b) => { const ks = []; for (let k = a; k < b; k++) ks.push(k); ks.push(b); return ks; };
+
+      const hEnd = Math.min(k1, nowK);
+      if (hEnd > k0) {
+        const ks = range(k0, hEnd);
+        ctx.beginPath();
+        ks.forEach((k) => ctx.lineTo(k * dx, Y(k, val(k))));
+        ctx.setLineDash([]);
+        ctx.strokeStyle = strokeFor(0.55);
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ks.slice().reverse().forEach((k) => ctx.lineTo(k * dx, B(k)));
+        ctx.closePath();
+        const fill = ctx.createLinearGradient(0, Y(hEnd, 1), 0, B(hEnd));
+        fill.addColorStop(0, rgba(color, 0.10)); fill.addColorStop(1, rgba(color, 0));
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+
+      const fStart = Math.max(k0, nowK);
+      if (k1 > fStart) {
+        const anchor = val(nowK) - trendVal(nowK);
+        const mid = [], upper = [], lower = [];
+        range(fStart, k1).forEach((k) => {
+          const hz = clamp01((k - nowK) / (WINDOW - nowK));
+          const c = trendVal(k) + anchor * (1 - hz) ** 2;
+          const spread = 0.02 + 0.16 * hz;
+          mid.push([k * dx, Y(k, c)]); upper.push([k * dx, Y(k, c + spread)]); lower.push([k * dx, Y(k, c - spread)]);
+        });
+        ctx.beginPath();
+        upper.forEach(([px, py]) => ctx.lineTo(px, py));
+        lower.reverse().forEach(([px, py]) => ctx.lineTo(px, py));
+        ctx.closePath();
+        ctx.fillStyle = rgba(color, 0.08);
+        ctx.fill();
+        ctx.beginPath();
+        mid.forEach(([px, py]) => ctx.lineTo(px, py));
+        ctx.setLineDash([5, 6]);
+        ctx.strokeStyle = strokeFor(0.75);
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+    };
+
+    // Each lane is scaled to the range visible on screen, so its moves stay readable in a
+    // fifth of the height. The range follows the scroll slowly to avoid jumps.
+    const view = channels.map(() => null);
+
+    const draw = (t) => {
+      ctx.clearRect(0, 0, w, h);
+      const st = stateAt(t);
+      const offset = t * SPEED;
+      const top = h * 0.30, bottom = h * 0.84;
+      const dx = w / WINDOW, nowK = WINDOW * NOW;
+      const gap = 12, laneH = (bottom - top - gap * (K - 1)) / K;
+      const sample = (ser, key, k) => at(ser[key], offset + k);
+      channels.forEach((ch, c) => {
+        let lo = Infinity, hi = -Infinity;
+        for (let k = 0; k <= WINDOW; k += 4) { const v = sample(ch, 's', k); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+        const pad = 0.15 * (hi - lo);
+        lo -= pad; hi += pad;
+        if (!view[c]) view[c] = { lo, hi };
+        view[c].lo += (lo - view[c].lo) * 0.04;
+        view[c].hi += (hi - view[c].hi) * 0.04;
+      });
+      const local = (c, v) => (v - view[c].lo) / (view[c].hi - view[c].lo);
+      const X = (frac) => frac * WINDOW;
+      // Lane edges for channel c at separation d: 0 = the full single-line area, 1 = its lane.
+      const geom = (c, d) => {
+        const laneTop = top + c * (laneH + gap);
+        return [mix(top, laneTop, d), mix(bottom, laneTop + laneH, d)];
+      };
+
+      // A branch point sweeps in from the right edge ("now" side) to the left, so new data
+      // arrives in the new scene while old data scrolls out in the old one.
+      const P = 1 + BLEND + STAG * (K - 1);
+      let trunk = null, sep = null, domain = null, tint = null, multi = 0, m = 1;
+      if (st.kind === 'single') {
+        m = st.m;
+        trunk = {
+          k0: 0, k1: WINDOW + 1, color: mixRGB(SOLAR.color, CLOSE.color, m),
+          base: (key, k) => mix(sample(SOLAR, key, k), sample(CLOSE, key, k), m),
+        };
+      } else if (st.kind === 'multi') {
+        sep = () => 1;
+        domain = () => [0, WINDOW + 1];
+        multi = 1;
+      } else if (st.kind === 'branch') {
+        // Right of a lane's branch point it has left the trunk; the trunk ends where close leaves.
+        const p = ease(st.u) * P;
+        const front = (c) => 1 - p + channels[c].peel * STAG;
+        sep = (c, f) => ease(clamp01((f - front(c)) / BLEND));
+        domain = (c) => [X(front(c)), WINDOW + 1];
+        tint = (c) => [SOLAR.color, channels[c].color, front(c), front(c) + BLEND];
+        trunk = { k0: 0, k1: X(front(CLOSE_INDEX)), color: SOLAR.color, base: (key, k) => sample(SOLAR, key, k) };
+        multi = ease(st.u); m = 0;
+      } else {
+        // Right of a lane's join point it has flowed into close; close joins first.
+        const p = ease(st.u) * P;
+        const front = (c) => 1 - p + (K - 1 - channels[c].peel) * STAG;
+        sep = (c, f) => 1 - ease(clamp01((f - front(c)) / BLEND));
+        domain = (c) => [0, X(front(c) + BLEND)];
+        tint = (c) => [channels[c].color, CLOSE.color, front(c), front(c) + BLEND];
+        trunk = { k0: X(front(CLOSE_INDEX) + BLEND), k1: WINDOW + 1, color: CLOSE.color, base: (key, k) => sample(CLOSE, key, k) };
+        multi = 1 - ease(st.u);
+      }
+
+      if (sep) {
+        const baseSer = st.kind === 'branch' ? SOLAR : CLOSE;
+        channels.forEach((ch, c) => {
+          const d = (k) => sep(c, k / WINDOW);
+          const Y = (k, v) => { const [a, b] = geom(c, d(k)); return b - v * (b - a); };
+          const B = (k) => geom(c, d(k))[1];
+          const val = (k) => mix(sample(baseSer, 's', k), local(c, sample(ch, 's', k)), d(k));
+          const tr = (k) => mix(sample(baseSer, 't', k), local(c, sample(ch, 't', k)), d(k));
+          let strokeFor = (a) => rgba(ch.color, a);
+          if (tint) {
+            const [ca, cb, f0, f1] = tint(c);
+            strokeFor = (a) => {
+              const g = ctx.createLinearGradient(f0 * w, 0, f1 * w, 0);
+              g.addColorStop(0, rgba(ca, a)); g.addColorStop(1, rgba(cb, a));
+              return g;
+            };
+          }
+          const [k0, k1] = domain(c);
+          drawSeries(k0, k1, Y, B, val, tr, ch.color, strokeFor);
+          const dn = d(nowK);
+          if (dn > 0) {
+            ctx.font = '11px ui-monospace, Consolas, monospace';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = rgba(ch.color, 0.75 * dn);
+            ctx.fillText(ch.name, nowK * dx + 8, geom(c, dn)[0] + 12);
+          }
+        });
+      }
+      if (trunk) {
+        drawSeries(trunk.k0, trunk.k1, (k, v) => bottom - v * (bottom - top), () => bottom,
+          (k) => trunk.base('s', k), (k) => trunk.base('t', k), trunk.color, (a) => rgba(trunk.color, a));
+      }
+
+      // "now" marker and labels.
+      ctx.setLineDash([2, 6]);
+      ctx.strokeStyle = 'rgba(139,152,165,0.3)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(nowK * dx, top - 20); ctx.lineTo(nowK * dx, bottom + 8); ctx.stroke();
+      ctx.font = '12px ui-monospace, Consolas, monospace';
+      ctx.fillStyle = 'rgba(139,152,165,0.6)';
+      ctx.textAlign = 'left';
+      ctx.fillText('now', nowK * dx + 8, top - 10);
+      ctx.fillText('forecast →', nowK * dx + 8, bottom + 24);
+      ctx.textAlign = 'right';
+      [
+        ['solar PV · generation', (1 - multi) * (1 - m)],
+        ['multivariate · OHLCV', multi],
+        ['equity · close', (1 - multi) * m],
+      ].forEach(([label, a]) => {
+        ctx.fillStyle = `rgba(139,152,165,${0.6 * a})`;
+        ctx.fillText(label, w - 24, top - 10);
+      });
+    };
+
+    resize();
+    if (reduce) {
+      draw(0);
+      window.addEventListener('resize', () => { resize(); draw(0); });
+      return;
+    }
+    window.addEventListener('resize', resize);
+    const start = performance.now();
+    const frame = (now) => { draw((now - start) / 1000); requestAnimationFrame(frame); };
+    requestAnimationFrame(frame);
+  })();
+</script>
+</body>
+</html>
